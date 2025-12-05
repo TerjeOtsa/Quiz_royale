@@ -10,7 +10,8 @@ class RoomManager {
     }
     createRoom() {
         const roomId = (0, id_1.generateId)();
-        const room = new Room_1.Room(roomId);
+        // Create a Room with minimal metadata. Players will be added later via joinRoom or directly.
+        const room = new Room_1.Room({ matchId: roomId, quizSetId: "", players: [] });
         this.rooms.set(roomId, room);
         return room;
     }

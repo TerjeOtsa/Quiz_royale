@@ -7,15 +7,21 @@ export interface JwtPayload {
 }
 
 // Ensure the secret and expiresIn are typed correctly for jsonwebtoken
-const JWT_SECRET: Secret =
-  process.env.JWT_SECRET || "super-dev-secret-change-me";
+const JWT_SECRET: Secret = process.env.JWT_SECRET || "super-dev-secret-change-me";
 
-const JWT_EXPIRES_IN: SignOptions["expiresIn"] =
-  process.env.JWT_EXPIRES_IN || "7d";
+// Leave expiresIn un-annotated (inferred as string) and cast when used to avoid
+// type mismatches coming from the jsonwebtoken types (some versions use a
+// non-primitive `StringValue` type). This keeps the runtime value simple
+// (env var or "7d") while eliminating the TS2322 assignment error.
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 
 export function signAccessToken(userId: string): string {
   const payload: JwtPayload = { userId };
-  const options: SignOptions = { expiresIn: JWT_EXPIRES_IN };
+  // Cast here to the SignOptions type so TypeScript accepts the string value
+  // (jsonwebtoken types may use a `StringValue` alias that the plain `string`
+  // type is not directly assignable to). The cast is safe because jsonwebtoken
+  // accepts string values like "7d" for expiresIn at runtime.
+  const options: SignOptions = { expiresIn: JWT_EXPIRES_IN as unknown as SignOptions["expiresIn"] };
   return jwt.sign(payload, JWT_SECRET, options);
 }
 
